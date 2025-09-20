@@ -1,0 +1,142 @@
+plugins {
+    // Core plugin for Java projects
+    id 'java'
+
+    // Spring Boot and dependency management plugins
+    alias libs.plugins.spring.boot
+    alias libs.plugins.spring.dependency.management
+
+    // Plugins for Git metadata and CycloneDX BOM generation
+    alias libs.plugins.git.properties
+    alias libs.plugins.cyclonedx
+
+    // Plugin for publishing artifacts to Maven repositories
+    id 'maven-publish'
+}
+
+group = 'com.xxx'
+version = '0.0.1-M1'
+description = 'oracle-flyway-springboot-demo'
+
+def jdkVersion = libs.versions.jdk.get()
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(jdkVersion.toInteger())
+    }
+}
+
+dependencies {
+    // Spring Boot starters
+    implementation libs.spring.boot.web
+    implementation libs.spring.boot.actuator
+
+    // Data access
+    implementation libs.mybatis.plus
+    runtimeOnly libs.oracle.jdbc
+
+    // Database migration
+    implementation libs.flyway.core
+    implementation libs.flyway.oracle
+
+    // Compile-time tools
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+    implementation libs.mapstruct
+    annotationProcessor libs.mapstruct.processor
+    annotationProcessor libs.lombok.mapstruct.binding
+
+    // Testing
+    testImplementation libs.spring.boot.test
+    testRuntimeOnly libs.junit.launcher
+}
+
+tasks.named('compileJava', JavaCompile) {
+    // MapStruct compiler options
+    options.compilerArgs += [
+            '-Amapstruct.suppressGeneratorTimestamp=true',
+            '-Amapstruct.suppressGeneratorVersionInfoComment=true',
+            '-Amapstruct.defaultComponentModel=spring'
+    ]
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+springBoot {
+    buildInfo() {
+        // Exclude build timestamp to ensure build reproducibility
+        excludes = ['time']
+    }
+}
+
+gitProperties {
+    // Specify the .git directory location to accurately read Git metadata,
+    // which may be necessary in multi-module or custom project layouts.
+    dotGitDirectory = rootProject.file('.git')
+
+    /*
+     * Selectively include Git properties relevant for build metadata:
+     * - git.branch: current branch name
+     * - git.commit.id: full commit hash
+     * - git.commit.id.abbrev: short commit hash for brevity
+     * - git.commit.id.describe: descriptive version based on tags and commits
+     * - git.commit.message.short: concise commit message
+     * - git.tags: tags associated with the commit
+     *
+     * This selection avoids including excessive or unnecessary Git metadata,
+     * reducing noise and potential build variations.
+     */
+    keys = [
+            'git.branch',
+            'git.commit.id',
+            'git.commit.id.abbrev',
+            'git.commit.id.describe',
+            'git.commit.message.short',
+            'git.tags'
+    ]
+}
+
+cyclonedxBom {
+    /*
+     * Exclude the BOM serial number to avoid non-deterministic build outputs.
+     * Serial numbers introduce variability that breaks build reproducibility.
+     *
+     * Note: Unlike build timestamps, the BOM plugin does not yet support
+     * excluding timestamps or other transient data. This setting acts as a
+     * temporary measure to minimize variability until official support improves.
+     */
+    includeBomSerialNumber = false
+}
+
+publishing {
+    publications {
+        create("maven", MavenPublication) {
+            groupId = this.project.group.toString()
+            artifactId = this.project.name
+            version = this.project.version.toString()
+
+            from this.components.java
+
+            /*
+             * Gradle's default version mapping can cause published metadata
+             * to expose overly broad or incorrect dependency versions,
+             * leading to potential compatibility issues for consumers.
+             *
+             * Explicitly configuring versionMapping ensures consumers
+             * receive precise dependency versions for API and runtime usage,
+             * improving dependency resolution correctness downstream.
+             */
+            versionMapping {
+                usage(Usage.JAVA_API) {
+                    fromResolutionResult()
+                }
+
+                usage(Usage.JAVA_RUNTIME) {
+                    fromResolutionResult()
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,43 @@
+[versions]
+jdk = "21"
+
+spring-boot = "3.5.5"
+spring-dependency-management = "1.1.7"
+
+git-properties = "2.5.3"
+cyclonedx = "2.3.1"
+
+mybatis-plus = "3.5.14"
+
+mapstruct = "1.6.3"
+lombok-mapstruct-binding = "0.2.0"
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+
+git-properties = { id = "com.gorylenko.gradle-git-properties", version.ref = "git-properties" }
+cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
+
+[libraries]
+# Spring Boot starters
+spring-boot-web = { group = "org.springframework.boot", name = "spring-boot-starter-web" }
+spring-boot-actuator = { group = "org.springframework.boot", name = "spring-boot-starter-actuator" }
+
+# Data access
+mybatis-plus = { group = "com.baomidou", name = "mybatis-plus-spring-boot3-starter", version.ref = "mybatis-plus" }
+oracle-jdbc = { group = "com.oracle.database.jdbc", name = "ojdbc11" }
+
+# Database migration
+flyway-core = { group = "org.flywaydb", name = "flyway-core" }
+flyway-oracle = { group = "org.flywaydb", name = "flyway-database-oracle" }
+
+# Compile-time tools
+lombok = { group = "org.projectlombok", name = "lombok" }
+mapstruct = { group = "org.mapstruct", name = "mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { group = "org.mapstruct", name = "mapstruct-processor", version.ref = "mapstruct" }
+lombok-mapstruct-binding = { group = "org.projectlombok", name = "lombok-mapstruct-binding", version.ref = "lombok-mapstruct-binding" }
+
+# Testing
+spring-boot-test = { group = "org.springframework.boot", name = "spring-boot-starter-test" }
+junit-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }

@@ -1,0 +1,10 @@
+package com.xxx.demo.mapper;
+
+import com.xxx.demo.domain.entity.UserRole;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface UserRoleMapper extends BaseMapper<UserRole> {
+
+}

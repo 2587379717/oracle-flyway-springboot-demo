@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    hikari:
+      connection-init-sql: "ALTER SESSION SET CURRENT_SCHEMA = ${FLYWAY_USER}"
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

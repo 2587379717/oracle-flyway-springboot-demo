@@ -1,0 +1,9 @@
+INSERT INTO users (id, username, password)
+SELECT '${SUPER_ADMIN_ID}', '${SUPER_ADMIN_USERNAME}', '${SUPER_ADMIN_PASSWORD}'
+FROM dual
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = '${SUPER_ADMIN_ID}');
+
+INSERT INTO users (id, username, password)
+SELECT '${ADMIN_ID}', '${ADMIN_USERNAME}', '${ADMIN_PASSWORD}'
+FROM dual
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE id = '${ADMIN_ID}');
